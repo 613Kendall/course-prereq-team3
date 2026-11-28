@@ -3,7 +3,7 @@ import networkx as nx
 
 import planGenerator.plan_validation as plangen
 from graph.prereq_graph import build_graph
-
+from types import SimpleNamespace
 
 # ---------------------------------------------------------
 # TEST DATA / FIXTURES
@@ -13,50 +13,50 @@ from graph.prereq_graph import build_graph
 def sample_data():
     return {
         "courses": [
-            {
-                "course_id": 100,
-                "course_title": "Intro Course",
-                "course_identifier": "TEST.100",
-                "is_repeatable": False
-            },
-            {
-                "course_id": 200,
-                "course_title": "Prerequisite A",
-                "course_identifier": "TEST.200",
-                "is_repeatable": False
-            },
-            {
-                "course_id": 300,
-                "course_title": "Prerequisite B",
-                "course_identifier": "TEST.300",
-                "is_repeatable": False
-            },
-            {
-                "course_id": 400,
-                "course_title": "Repeatable Course",
-                "course_identifier": "TEST.400",
-                "is_repeatable": True
-            }
+            SimpleNamespace(
+                course_id=100,
+                course_title="Intro Course",
+                course_identifier="TEST.100",
+                is_repeatable=False
+            ),
+            SimpleNamespace(
+                course_id=200,
+                course_title="Prerequisite A",
+                course_identifier="TEST.200",
+                is_repeatable=False
+            ),
+            SimpleNamespace(
+                course_id=300,
+                course_title="Prerequisite B",
+                course_identifier="TEST.300",
+                is_repeatable=False
+            ),
+            SimpleNamespace(
+                course_id=400,
+                course_title="Repeatable Course",
+                course_identifier="TEST.400",
+                is_repeatable=True
+            )
         ],
 
         "prerequisite_groups": [
-            {
-                "prerequisite_group_id": 1,
-                "course_id": 100,
-                "group_operator": "AND",
-                "parent_group_id": None
-            }
+            SimpleNamespace(
+                prerequisite_group_id=1,
+                course_id=100,
+                group_operator="AND",
+                parent_group_id=None
+            )
         ],
 
         "prerequisites": [
-            {
-                "prerequisite_id": 1,
-                "prerequisite_group_id": 1,
-                "prerequisite_course_id": 200,
-                "negative_prerequisite": False,
-                "min_grade": "C",
-                "concurrent_allowed": False
-            }
+            SimpleNamespace(
+                prerequisite_id=1,
+                prerequisite_group_id=1,
+                prerequisite_course_id=200,
+                negative_prerequisite=False,
+                min_grade="C",
+                concurrent_allowed=False
+            )
         ]
     }
 

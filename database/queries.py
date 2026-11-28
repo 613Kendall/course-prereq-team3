@@ -1,12 +1,12 @@
 from typing import Any, cast
 #query from supabase through init() 
 from database.init_db import init
+from database.init_db import supabase
+from database.types import Course, PrerequisiteGroup, Prerequisite
 
 #supabase returns max of 1000 rows. using range() to get all the course/prereq group/prereq data
-def get_all_rows(table_name):
-    #initiate communication to supabase named client through init()
-    client = init()
-
+def get_all_rows(table_name, type_=None):
+    
     all_rows = []
     start = 0
     page_size = 1000
@@ -16,7 +16,7 @@ def get_all_rows(table_name):
     while True:
         response= (
             #get data in table_name from supabase
-            client.table(table_name)
+            supabase.table(table_name)
             #all columns
             .select("*")
             .range(start, start + page_size -1)
@@ -31,18 +31,20 @@ def get_all_rows(table_name):
         
         start += page_size
 
+    if type_:
+        return [type_(**row) for row in all_rows]
     return all_rows
 #query courses
 def get_courses():
-    return get_all_rows("courses")
+    return get_all_rows("courses", Course)
 
 #query prerequisite_groups
 def get_prereq_groups():
-    return get_all_rows("prerequisite_groups")
+    return get_all_rows("prerequisite_groups", PrerequisiteGroup)
 
 #query prerequisites
 def get_prereqs():
-    return get_all_rows("prerequisites")
+    return get_all_rows("prerequisites", Prerequisite)
 
 #return all of them
 def get_graph_data():
