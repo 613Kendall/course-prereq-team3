@@ -14,7 +14,8 @@ def build_graph(data):
             course_id,
             node_type="course",
             label=course.course_title,
-            course_identifier=course.course_identifier
+            course_identifier=course.course_identifier,
+            is_repeatable=getattr(course, "is_repeatable", False)
         )
     #add group nodes
     for group in data["prerequisite_groups"]:
