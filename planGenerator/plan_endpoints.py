@@ -3,6 +3,9 @@ from typing import Optional
 from fastapi import HTTPException, APIRouter, Query
 from database.init_db import supabase
 from database.types import Plan
+from planGenerator.plan_request import SemesterPlanRequest
+from planGenerator.plan_gen import generate_plan
+from catalog.Classes import get_course
 
 #way to access fast api routes
 router = APIRouter()
@@ -186,6 +189,41 @@ def delete_plan(plan_id: int, student_id: int = Query(...)):
 
         raise HTTPException(status_code = 500, detail = str(e)) from e
 
+
+#endpoint to generate a semester plan
+@router.post("/plan_generation")
+def create_plan(requset: SemesterPlanRequest):
+    plan = generate_plan(requset.student_id, requset.term_id, requset.course_ids)
+
+    #insert a plan into the database if a plan was made
+    if plan["Success"]:
+
+        #find the plan id for the user
+        response = (
+            supabase.table("Student_planners")
+            .select("plan_id")
+            .eq("student_id", plan["student_id"])
+            .order("plan_id", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        #set the current plan_id
+        if response.data:
+            next_plan_id = response.data[0]["plan_id"] + 1
+        else:
+            next_plan_id = 1
+
+        for course in plan["plan"]:
+            supabase.table("Student_planners").insert({
+                "student_id": plan["student_id"],
+                "plan_id": next_plan_id,
+                "course_id": course,
+                "term_id": plan["term_id"],
+                "credits": get_course(course).credits
+            }).execute()
+
+    return plan
 
 
 
