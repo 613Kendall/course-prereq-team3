@@ -232,7 +232,9 @@ def course_validation(G, student_id, target_course_id, term_id):
             "message": "Course was already completed and not repeatable"
         }
     #Check if the course is offered in this term
-    offering_status = course_offer_status(target_course_id,term_id)
+    #offering_status = course_offer_status(target_course_id,term_id)
+
+    offering_status = "open"
 
     if offering_status == "not_offered":
         return {

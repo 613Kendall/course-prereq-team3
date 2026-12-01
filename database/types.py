@@ -92,3 +92,24 @@ class Term(BaseModel):
 class LoginRq(BaseModel):
     email: str
     password: str
+
+class term_course(BaseModel):
+    term_id: int
+    course_ids: list[int]
+    credits: list[float]
+    total_credits: float
+
+class Plan(BaseModel):
+    plan_id: int
+    student_id: int
+    total_credits: float
+    terms: list[term_course]
+
+class term_input(BaseModel):
+    term_id: int
+    course_ids: list[int]
+    credits: list[float]
+
+class create_plan(BaseModel):
+    student_id: int
+    term: list[term_input]
