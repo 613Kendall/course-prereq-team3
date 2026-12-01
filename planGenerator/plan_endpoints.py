@@ -191,7 +191,7 @@ def delete_plan(plan_id: int, student_id: int = Query(...)):
 
 
 #endpoint to generate a semester plan
-@router.post("/plan_generation")
+@router.post("/plans")
 def create_plan(requset: SemesterPlanRequest):
     plan = generate_plan(requset.student_id, requset.term_id, requset.course_ids)
 
@@ -225,6 +225,77 @@ def create_plan(requset: SemesterPlanRequest):
 
     return plan
 
+
+#endpoint to update a semester plan
+@router.put("/plans/{plan_id}")
+def update_plan(plan_id: int, requset: SemesterPlanRequest):
+    plan = generate_plan(requset.student_id, requset.term_id, requset.course_ids)
+
+    #insert a plan into the database if a plan was made raise error if not
+    if not plan.get("Success"):
+
+        raise HTTPException(status_code= 400, detail = plan.get("message","unable update plan"))
+
+    try:
+        #find the plan id for the user
+        response = (
+            supabase.table("Student_planners")
+            .select("plan_id")
+            .eq("student_id", plan["student_id"])
+            .eq("plan_id", plan_id)
+            .limit(1)
+            .execute()
+        )
+        #if no data, raise error
+        if not response.data:
+            raise HTTPException(status_code = 404, detail = f"Plan {plan_id} not found for student {requset.student_id}")
+
+        #delete original plan
+        (
+            supabase
+            .table("Student_planners")
+            .delete()
+            .eq("plan_id", plan_id)
+            .eq("student_id", requset.student_id)
+            .execute()
+
+        )
+
+        #replace plan with the new one
+        update_row = []
+        for course_id in plan["plan"]:
+            course_info = get_course(course_id)
+
+            if course_info:
+
+                credits = course_info.credits
+
+            else:
+
+                credits = 0.0
+
+            update_row.append({
+                "student_id": requset.student_id,
+                "plan_id": plan_id,
+                "course_id": course_id,
+                "term_id": plan["term_id"],
+                "credits": credits
+            })
+
+        #update table
+        if update_row:
+            supabase.table("Student_planners").insert(update_row).execute()
+
+        plan["plan_id"] = plan_id
+
+        #return the plan
+        return plan
+
+    #incase of errors
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to update plan: {str(e)}") from e
 
 
 
